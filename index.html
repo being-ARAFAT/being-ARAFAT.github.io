@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="Pro_PP.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Pixelify+Sans:wght@400..700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 
   :root{
@@ -407,7 +407,7 @@
   .row-track.reverse{ animation-direction:reverse; }
   .row-track.paused{ animation-play-state:paused; }
   @keyframes tpl-scroll{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
-  .row-track .tpl-item{ width:min(58vw,340px); will-change:transform, opacity; }
+  .row-track .tpl-item{ width:min(58vw,340px); }
   .row-track .tpl-tagline{ max-width:calc(100% - 28px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   @media (prefers-reduced-motion: reduce){ .row-track{ animation:none; } .row-marquee{ overflow-x:auto; } }
 
@@ -651,11 +651,143 @@
   .back-to-top:hover{ border-color:var(--blue-soft); }
   .back-to-top svg{ width:18px; height:18px; }
   @media (max-width:720px){ .back-to-top{ right:16px; bottom:16px; width:40px; height:40px; } }
+
+  /* =====================================================================
+     PIXEL THEME LAYER — additive overrides. Colors, layout and the
+     dark/light structure above are untouched; delete this block to revert.
+     ===================================================================== */
+  html{ scrollbar-color:var(--blue) var(--bg); }
+  ::-webkit-scrollbar{ width:12px; height:12px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{ background:var(--blue); border:2px solid var(--bg); border-radius:0; }
+
+  h1,h2,h3,.display,.logo,.tl-what h4,.step h4,.card-body h3{
+    font-family:'Pixelify Sans','Bricolage Grotesque',sans-serif; letter-spacing:0;
+  }
+  .hero h1{ font-size:clamp(2.3rem, 6.4vw, 5.2rem); line-height:1.05; }
+  .contact-top h2{ font-size:clamp(2rem, 4.4vw, 3.2rem); max-width:18ch; }
+  .hero-role, .hero-badges .badge, .hero-scroll, .about-timeline h3, .work-row-head h3 span,
+  .tool-level-label, .step .num, .tpl-hint, .tpl-caption span{ font-family:'Silkscreen','IBM Plex Mono',monospace; }
+  .hero-role{ font-size:0.74rem; }
+  .hero-badges .badge, .tool-level-label, .tpl-hint, .tpl-caption span, .hero-scroll{ font-size:0.66rem; }
+
+  /* square everything */
+  .hero-role, .hero-badges .badge, .tpl-tagline, .tpl-item, .tpl-slot, .tpl-layer img, .tpl-layer iframe,
+  .theme-toggle, .nav-close-btn, .pdf-close-btn, .tpl-close-btn, .tpl-nav, .back-to-top,
+  .pulse-dot, .pulse-dot::after, .cursor-dot, .tool-dots .dot, .btn{ border-radius:0; }
+  .typed-cursor{ width:0.55em; height:0.9em; margin-left:3px; }
+
+  /* section heading marker: two stepped pixels */
+  .section-head h2::before{
+    content:""; display:inline-block; width:0.28em; height:0.28em; margin:0 0.62em 0.12em 0;
+    background:var(--blue); box-shadow:0.28em 0.28em 0 var(--blue-soft);
+  }
+
+  /* pixel-dissolve divider at the top of every section */
+  section:not(.hero)::after{
+    content:""; position:absolute; top:0; left:0; right:0; height:32px; z-index:0; pointer-events:none;
+    background:repeating-conic-gradient(color-mix(in srgb, var(--blue) 30%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+    -webkit-mask-image:linear-gradient(180deg,#000,transparent); mask-image:linear-gradient(180deg,#000,transparent);
+  }
+
+  /* cursor + trail */
+  .cursor-dot{ transition:width .15s steps(3), height .15s steps(3), background .15s steps(2), border-color .15s steps(2); }
+  .cursor-dot.hover{ width:30px; height:30px; }
+  .px-trail{
+    position:fixed; width:8px; height:8px; background:var(--blue-soft); z-index:79; pointer-events:none;
+    animation:px-fade .5s steps(5) forwards;
+  }
+  @keyframes px-fade{ to{ opacity:0; transform:scale(.25); } }
+  .px-burst{
+    position:fixed; width:6px; height:6px; background:var(--blue-soft); z-index:90; pointer-events:none;
+    animation:px-burst .55s steps(5) forwards;
+  }
+  @keyframes px-burst{ to{ transform:translate(var(--dx),var(--dy)); opacity:0; } }
+
+  /* scroll progress: segmented bar */
+  .px-progress{ position:fixed; top:0; left:0; right:0; height:5px; z-index:90; pointer-events:none; }
+  .px-progress span{
+    display:block; height:100%; width:0;
+    background:repeating-linear-gradient(90deg, var(--blue) 0 6px, transparent 6px 8px);
+  }
+
+  /* stepped scroll reveal (class added by JS only) */
+  .px-reveal{ opacity:0; }
+  .px-reveal.px-in{ opacity:1; animation:px-in .55s steps(6) var(--d,0s) backwards; }
+  @keyframes px-in{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+
+  /* floating hero pixels (parallax on scroll) */
+  .px-float{ position:absolute; z-index:0; pointer-events:none; animation:px-twinkle 2.4s steps(2) infinite; }
+  @keyframes px-twinkle{ 50%{ opacity:.12; } }
+
+  /* portrait pixel-resolve canvas */
+  .px-canvas{
+    position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; opacity:0;
+    image-rendering:pixelated; filter:grayscale(0.15) contrast(1.04);
+  }
+  .px-canvas.on{ opacity:1; }
+
+  /* hover: buttons */
+  .btn{ transition:transform .12s steps(2), box-shadow .12s steps(2), background .2s ease, color .2s ease; }
+  .btn:hover{ transform:translate(-3px,-3px); box-shadow:4px 4px 0 var(--blue); }
+  .btn-primary:hover{ box-shadow:4px 4px 0 var(--text); }
+  .btn:active{ transform:translate(1px,1px); box-shadow:none; }
+  .theme-toggle:hover, .back-to-top:hover{ transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--blue); }
+  .theme-toggle, .back-to-top{ transition:transform .12s steps(2), box-shadow .12s steps(2), border-color .2s ease; }
+  .back-to-top.visible:hover{ transform:translate(-2px,-2px); }
+
+  /* hover: nav + logo */
+  nav.links a{ position:relative; }
+  nav.links a::before{
+    content:""; position:absolute; left:-13px; top:50%; width:6px; height:6px; background:var(--blue-soft);
+    transform:translateY(-50%) scale(0); transition:transform .12s steps(2);
+  }
+  nav.links a:hover::before{ transform:translateY(-50%) scale(1); }
+  .logo:hover .dot{ animation:px-blink .5s steps(2) 3; }
+  @keyframes px-blink{ 50%{ opacity:0; } }
+
+  /* hover: work tiles */
+  .tpl-item{ transition:transform .15s steps(3), box-shadow .15s steps(3), border-color .15s steps(2); }
+  .tpl-item:hover{ transform:translate(-4px,-4px); box-shadow:6px 6px 0 var(--blue); border-color:var(--blue-soft); }
+  .tpl-item img{ transition:transform .3s steps(4); }
+  .tpl-item::before{
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0;
+    background-image:linear-gradient(rgba(0,0,0,.22) 1px,transparent 1px), linear-gradient(90deg,rgba(0,0,0,.22) 1px,transparent 1px);
+    background-size:8px 8px; transition:opacity .2s steps(3);
+  }
+  .tpl-item:hover::before{ opacity:1; }
+  .tpl-item:hover .tpl-tagline{ background:var(--blue); border-color:var(--blue); }
+  .tpl-slot:hover{ box-shadow:4px 4px 0 var(--blue); }
+
+  /* hover: contact tiles */
+  .contact-link{ transition:transform .15s steps(3), box-shadow .15s steps(3), border-color .15s steps(2), background .15s steps(2); }
+  .contact-link:hover{ transform:translate(-3px,-3px); box-shadow:5px 5px 0 var(--blue); border-color:var(--blue-soft); }
+  .contact-link:hover .ic{ animation:px-hop .4s steps(2); }
+  @keyframes px-hop{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+
+  /* hover: timeline, steps, skills */
+  .tl-row{ transition:transform .15s steps(3); }
+  .tl-row:hover{ transform:translateX(6px); }
+  .tl-row:hover .tl-when{ color:var(--blue-soft); }
+  .step{ transition:background .15s steps(3); }
+  .step:hover{ background:color-mix(in srgb, var(--blue) 9%, transparent); }
+  .step:hover .num{ animation:px-blink .6s steps(2) 2; }
+  .skill-col li{ position:relative; padding-left:18px; transition:color .15s steps(2); }
+  .skill-col li::before{
+    content:""; position:absolute; left:0; top:0.45em; width:7px; height:7px; border:1px solid var(--blue-soft);
+    transition:background .12s steps(2), transform .12s steps(2);
+  }
+  .skill-col li:hover{ color:var(--text); }
+  .skill-col li:hover::before{ background:var(--blue-soft); transform:translateX(3px); }
+  .tool-item:hover .dot.filled{ background:var(--blue); border-color:var(--blue); }
+  .portrait-frame{ transition:box-shadow .15s steps(3), transform .15s steps(3); }
+  .portrait-frame:hover{ transform:translate(-4px,-4px); box-shadow:8px 8px 0 var(--blue); }
 </style>
 </head>
 <body>
 
 <div class="cursor-dot" id="cursorDot"></div>
+<div class="px-progress" id="pxProgress" aria-hidden="true"><span></span></div>
 
 <header id="siteHeader">
   <a href="#home" class="logo">ARR<span class="dot">.</span></a>
@@ -1086,7 +1218,7 @@
   })();
 
   /* ---------- shared scramble-reveal effect (used by the hero + every section heading) ---------- */
-  const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*_+-=/\\<>?';
+  const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&+=<>█▓▒░';
   const scrambleReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function scrambleInto(el, finalText, opts){
@@ -1374,25 +1506,6 @@
       });
       marquees.push({ marquee: marquee, items: Array.from(track.querySelectorAll('.tpl-item')) });
     });
-
-    // Center of each row = maximum size; toward the faded edges = minimum size.
-    if (!reduceMotion) {
-      (function scaleLoop(){
-        marquees.forEach((m) => {
-          const rect = m.marquee.getBoundingClientRect();
-          if (rect.width === 0 || rect.bottom < -100 || rect.top > window.innerHeight + 100) return;
-          const centerX = rect.left + rect.width / 2;
-          const half = rect.width / 2;
-          m.items.forEach((item) => {
-            const r = item.getBoundingClientRect();
-            const t = Math.max(0, 1 - Math.abs(r.left + r.width / 2 - centerX) / half);
-            item.style.transform = 'scale(' + (0.72 + t * 0.28).toFixed(3) + ')';
-            item.style.opacity = (0.06 + t * 0.94).toFixed(3);
-          });
-        });
-        requestAnimationFrame(scaleLoop);
-      })();
-    }
 
     // ---- viewer modal ----
     const modal = document.getElementById('tplModal');
@@ -1690,6 +1803,136 @@
       else if (e.key === 'ArrowUp') { e.preventDefault(); prevTpl(); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); nextTpl(); }
       else if (e.key === 'Escape') closeViewer();
+    });
+  })();
+
+  /* =====================================================================
+     PIXEL THEME LAYER — scroll + hover effects (all skipped for reduced motion)
+     ===================================================================== */
+  (function(){
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // 1. segmented scroll-progress bar
+    const bar = document.querySelector('#pxProgress span');
+    let barTick = false;
+    function updateBar(){
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+      barTick = false;
+    }
+    window.addEventListener('scroll', () => { if (!barTick){ barTick = true; requestAnimationFrame(updateBar); } }, { passive:true });
+    updateBar();
+
+    // 2. stepped, 8-bit style reveal on scroll
+    if ('IntersectionObserver' in window){
+      const targets = document.querySelectorAll('.section-head, .about-body, .tl-row, .case-top > *, .step, .skill-col, .contact-top p, .contact-link, .work-row');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          entry.target.classList.add('px-in');
+        });
+      }, { threshold:0.12, rootMargin:'0px 0px -6% 0px' });
+      const targetSet = new Set(targets);
+      targets.forEach((el) => {
+        const sibs = Array.from(el.parentElement.children).filter((c) => targetSet.has(c));
+        el.style.setProperty('--d', (Math.min(sibs.indexOf(el), 5) * 0.07).toFixed(2) + 's');
+        el.classList.add('px-reveal');
+        io.observe(el);
+      });
+    }
+
+    // 3. floating hero pixels with scroll parallax
+    const heroEl = document.getElementById('home');
+    const floats = [];
+    for (let i = 0; i < 16; i++){
+      const s = document.createElement('span');
+      const size = [6, 8, 10, 12, 14][Math.floor(Math.random() * 5)];
+      s.className = 'px-float';
+      s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (Math.random() * 96).toFixed(1) + '%;top:' + (Math.random() * 92).toFixed(1) +
+        '%;background:' + (Math.random() > 0.5 ? 'var(--blue)' : 'var(--blue-soft)') + ';opacity:' + (0.25 + Math.random() * 0.4).toFixed(2) +
+        ';animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's';
+      heroEl.appendChild(s);
+      floats.push({ el:s, speed:0.05 + Math.random() * 0.3 });
+    }
+    let fTick = false;
+    function moveFloats(){
+      const y = window.scrollY;
+      if (y < window.innerHeight * 1.3) floats.forEach((f) => { f.el.style.transform = 'translateY(' + Math.round(-y * f.speed / 4) * 4 + 'px)'; });
+      fTick = false;
+    }
+    window.addEventListener('scroll', () => { if (!fTick){ fTick = true; requestAnimationFrame(moveFloats); } }, { passive:true });
+
+    // 4. portrait: pixelated resolve on load, quick pixel glitch on hover
+    const photo = document.querySelector('.portrait-photo');
+    if (photo){
+      const frame = photo.parentElement;
+      const cv = document.createElement('canvas');
+      cv.className = 'px-canvas';
+      frame.insertBefore(cv, photo.nextSibling);
+      const ctx = cv.getContext('2d');
+      const off = document.createElement('canvas');
+      const octx = off.getContext('2d');
+      let timer = 0;
+      function paint(block){
+        const W = cv.width, H = cv.height, iw = photo.naturalWidth, ih = photo.naturalHeight;
+        if (!iw || !W) return;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (iw / ih > W / H){ sw = ih * W / H; sx = (iw - sw) / 2; } else { sh = iw * H / W; sy = (ih - sh) / 2; }
+        const w = Math.max(1, Math.round(W / block)), h = Math.max(1, Math.round(H / block));
+        off.width = w; off.height = h;
+        octx.drawImage(photo, sx, sy, sw, sh, 0, 0, w, h);
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(off, 0, 0, w, h, 0, 0, W, H);
+      }
+      function play(seq, gap){
+        clearInterval(timer);
+        const r = frame.getBoundingClientRect();
+        cv.width = Math.round(r.width); cv.height = Math.round(r.height);
+        let i = 0;
+        cv.classList.add('on');
+        paint(seq[0]);
+        timer = setInterval(() => {
+          i++;
+          if (i >= seq.length){ clearInterval(timer); cv.classList.remove('on'); return; }
+          paint(seq[i]);
+        }, gap);
+      }
+      function start(){ setTimeout(() => play([40, 28, 20, 14, 10, 7, 5, 3, 2], 90), 450); }
+      if (photo.complete && photo.naturalWidth) start(); else photo.addEventListener('load', start);
+      if (fine) frame.addEventListener('mouseenter', () => play([3, 6, 10, 6, 3], 60));
+    }
+
+    // 5. pixel trail snapped to an 8px grid + click bursts
+    if (fine){
+      let last = 0;
+      window.addEventListener('mousemove', (e) => {
+        const now = performance.now();
+        if (now - last < 50) return;
+        last = now;
+        const t = document.createElement('span');
+        t.className = 'px-trail';
+        t.style.left = (Math.round(e.clientX / 8) * 8 - 4) + 'px';
+        t.style.top = (Math.round(e.clientY / 8) * 8 - 4) + 'px';
+        t.addEventListener('animationend', () => t.remove());
+        document.body.appendChild(t);
+      }, { passive:true });
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.btn, .theme-toggle')) return;
+      for (let i = 0; i < 8; i++){
+        const b = document.createElement('span');
+        const a = (Math.PI * 2 / 8) * i, d = 26 + Math.random() * 18;
+        b.className = 'px-burst';
+        b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
+        b.style.setProperty('--dx', Math.round(Math.cos(a) * d / 4) * 4 + 'px');
+        b.style.setProperty('--dy', Math.round(Math.sin(a) * d / 4) * 4 + 'px');
+        b.addEventListener('animationend', () => b.remove());
+        document.body.appendChild(b);
+      }
     });
   })();
 </script>
