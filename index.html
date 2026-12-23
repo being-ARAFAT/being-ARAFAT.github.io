@@ -782,6 +782,18 @@
   .tool-item:hover .dot.filled{ background:var(--blue); border-color:var(--blue); }
   .portrait-frame{ transition:box-shadow .15s steps(3), transform .15s steps(3); }
   .portrait-frame:hover{ transform:translate(-4px,-4px); box-shadow:8px 8px 0 var(--blue); }
+
+  /* ---------- viewer: three designs, large centre, fixed margins ---------- */
+  .tpl-slot-far{ display:none; }
+  .tpl-modal-stage{ padding:64px 20px; gap:64px; -webkit-mask-image:none; mask-image:none; }
+  .tpl-frame-box{
+    aspect-ratio:auto;
+    height:calc(100vh - 128px); height:calc(100dvh - 128px);
+    width:min(calc(100vh - 128px), 54vw); width:min(calc(100dvh - 128px), 54vw);
+  }
+  .tpl-slot-near{ width:min(15vw,240px); height:auto; aspect-ratio:1/1; }
+  @media (max-width:900px){ .tpl-modal-stage{ gap:52px; } }
+  @media (max-width:640px){ .tpl-frame-box{ width:calc(100vw - 96px); } }
 </style>
 </head>
 <body>
